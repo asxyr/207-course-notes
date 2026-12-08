@@ -26,20 +26,75 @@ abstract class Item {
   + getTitle() : String
   + getCatalogueNumber() : String
 }
+interface Borrowable {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  + getLoanPeriodDays() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book
+class DVD
+class ReferenceOnlyItem
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Member {
+  - memberNumber : String
+  + logIn() : void
+  + placeHold(catalogueNumber : String) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveFee(fee : LateFee) : void
+}
 
-' TODO: add the arrows between all of your types.
+class Catalogue {
+  + findItem(catalogueNumber : String) : Item
+  + addItem(item : Item) : void
+}
+
+class Circulation {
+  + borrow(member : Member, item : BorrowableItem) : Loan
+  + isOnLoan(item : BorrowableItem) : boolean
+  + placeHold(member : Member, catalogueNumber : String) : Hold
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+  + isActive() : boolean
+}
+
+class Hold
+
+class LateFee {
+  - amount : BigDecimal
+  - waived : boolean
+  + waive() : void
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+Catalogue "1" -- "0..*" Item
+Circulation --> Catalogue
+Circulation "1" -- "0..*" Loan
+Circulation "1" -- "0..*" Hold
+Loan "0..*" --> "1" BorrowableItem
+Loan "0..*" --> "1" Member
+Hold "0..*" --> "1" BorrowableItem
+Hold "0..*" --> "1" Member
+LateFee "0..*" --> "1" Member
+Member ..> Circulation
+Librarian ..> Catalogue
+Librarian ..> LateFee
+
+note right of Book : 21-day loan period
+note right of DVD : 7-day loan period
 
 @enduml
